@@ -1,0 +1,80 @@
+#SPDX-License-Identifier: MIT-0
+---
+# vars file for ipa_install
+ipaadmin_password: "{{ ipa_install_admin_password }}"
+ipadm_password: "{{ ipa_install_dm_password }}"
+
+# IPA Servers
+
+ipaserver_domain: "{{ ipa_install_domain }}"
+ipaserver_realm: "{{ ipa_install_realm }}"
+ipaserver_idstart: "{{ ipa_install_idstart }}"
+ipaserver_idmax: "{{ ipa_install_idmax }}"
+ipaserver_setup_adtrust: false
+ipaserver_setup_kra: false
+ipaserver_setup_dns: true
+ipaserver_setup_ca: true
+ipaserver_setup_firewalld: true
+ipaserver_external_ca: false
+ipaserver_no_host_dns: true
+ipaserver_no_reverse: false
+ipaserver_auto_reverse: true
+
+## Depends on deployment segmentation
+ipaserver_allow_zone_overlap: "{{ ipa_install_standalone }}"
+ipaserver_no_forwarders: "{{ ipa_install_standalone }}"
+ipaserver_auto_forwarders: "{{ not ipa_install_standalone }}"
+ipaserver_forward_policy: "{{ 'none' if ipa_install_standalone else 'first' }}"
+ipaserver_forwarders: "{{ [] if ipa_install_standalone else ipa_install_forwarders }}"
+
+# IPA Replicas
+
+ipareplica_servers: >-
+  {{
+  ipa_install_servers
+  | rejectattr('replica')
+  | map(attribute='hostname')
+  | map('regex_replace', '$', '.' ~ ipa_install_domain)
+  | list 
+  }}
+
+ipareplica_domain: "{{ ipaserver_domain }}"
+ipareplica_realm: "{{ ipaserver_realm }}"
+ipareplica_setup_adtrust: "{{ ipaserver_setup_adtrust }}"
+ipareplica_setup_ca: "{{ ipaserver_setup_ca }}"
+ipareplica_setup_kra: "{{ ipaserver_setup_kra }}"
+ipareplica_setup_dns: "{{ ipaserver_setup_dns }}"
+ipareplica_no_reverse: "{{ ipaserver_no_reverse }}"
+ipareplica_auto_reverse: "{{ ipaserver_auto_reverse }}"
+ipareplica_setup_firewalld: "{{ ipaserver_setup_firewalld }}"
+
+ipareplica_no_forwarders: "{{ ipaserver_no_forwarders }}"
+ipareplica_auto_forwarders: "{{ ipaserver_auto_forwarders }}"
+ipareplica_allow_zone_overlap: "{{ ipaserver_allow_zone_overlap }}"
+ipareplica_no_host_dns: false
+ipareplica_forward_policy: "{{ ipaserver_forward_policy }}"
+ipareplica_forwarders: "{{ ipaserver_forwarders }}"
+
+# IPA Clients
+
+ipaclient_servers: >-
+  {{
+  ipa_install_servers
+  | map(attribute='hostname')
+  | map('regex_replace', '$', '.' ~ ipa_install_domain)
+  | list 
+  }}
+
+ipaclient_domain: "{{ ipa_install_domain }}"
+ipaclient_realm: "{{ ipa_install_realm }}"
+ipaclient_dns_servers: "{{ ipa_install_servers | map(attribute='ip') | list }}"
+ipaclient_setup_firewalld: true
+ipaclient_force_join: "{{ ipa_install_force }}"
+ipaclient_no_ntp: true
+ipaclient_no_ssh: true
+ipaclient_no_sshd: true
+ipaclient_mkhomedir: true
+
+ipaclient_configure_dns_resolver: true
+ipaclient_cleanup_dns_resolver: true
+ipasssd_enable_dns_updates: true

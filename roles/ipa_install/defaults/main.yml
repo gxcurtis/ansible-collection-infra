@@ -1,0 +1,27 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for ipa_install
+
+### BEGIN REQUIRED ###
+ipa_install_domain: ''
+ipa_install_dm_password: ''
+ipa_install_admin_password: ''
+ipa_install_servers: 
+  - hostname: ''
+    ip: ''
+    replica: false
+#### END REQUIRED ####
+
+### BEGIN DEFAULTS ###
+ipa_install_realm: "{{ ipa_install_domain | upper }}"
+
+ipa_install_role: 'client' # Or 'server' or 'replica'
+ipa_install_standalone: false
+ipa_install_forwarders:
+  - '9.9.9.9'
+  - '1.1.1.1'
+
+ipa_install_idstart: 60000
+ipa_install_idmax: 69999
+ipa_install_force: false
+#### END DEFAULTS ####
