@@ -1,17 +1,38 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for ipa_install
-- name: Include server ipa install role
-  include_role:
-    name: freeipa.ansible_freeipa.ipaserver
-  when: ipa_install_role == 'server'
+- name: IPA Install Block
+  block:
+    - name: Add IPA servers to /etc/hosts
+      blockinfile:
+        block: |
+          {% for s in ipa_install_servers %}
+          {{ s.ip }} {{ s.hostname }}.{{ ipa_install_domain }} {{ s.hostname }}
+          {% endfor %}
+        dest: /etc/hosts
+        state: present
 
-- name: Include replica ipa install role
-  include_role:
-    name: freeipa.ansible_freeipa.ipareplica
-  when: ipa_install_role == 'replica'
+    - name: Include server ipa install role
+      include_role:
+        name: freeipa.ansible_freeipa.ipaserver
+      when: ipa_install_role == 'server'
 
-- name: Include client ipa install role
-  include_role:
-    name: freeipa.ansible_freeipa.ipaclient
-  when: ipa_install_role == 'client'
+    - name: Include replica ipa install role
+      include_role:
+        name: freeipa.ansible_freeipa.ipareplica
+      when: ipa_install_role == 'replica'
+
+    - name: Include client ipa install role
+      include_role:
+        name: freeipa.ansible_freeipa.ipaclient
+      when: ipa_install_role == 'client'
+    
+  always:
+    - name: Clean up /etc/hosts
+      blockinfile:
+        block: |
+          {% for s in ipa_install_servers %}
+          {{ s.ip }} {{ s.hostname }}.{{ ipa_install_domain }} {{ s.hostname }}
+          {% endfor %}
+        dest: /etc/hosts
+        state: absent
