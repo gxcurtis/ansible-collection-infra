@@ -1,0 +1,118 @@
+# {{ ansible_managed }}
+
+# Network
+{% for interface in dnsmasq_interfaces %}
+interface={{ interface }}
+{% endfor %}
+{% for interface in dnsmasq_except_interfaces %}
+except-interface={{ interface }}
+{% endfor %}
+{% for address in dnsmasq_listen_addresses %}
+listen-address={{ address }}
+{% endfor %}
+{% if dnsmasq_bind_interfaces %}
+bind-interfaces
+{% endif %}
+
+# DNS
+port={{ dnsmasq_dns_port if dnsmasq_dns_enabled else 0 }}
+{% if dnsmasq_dns_enabled %}
+cache-size={{ dnsmasq_cache_size }}
+{% if dnsmasq_domain is not none %}
+domain={{ dnsmasq_domain }}
+{% endif %}
+{% if dnsmasq_no_resolv %}
+no-resolv
+{% endif %}
+{% if dnsmasq_no_hosts %}
+no-hosts
+{% endif %}
+{% if dnsmasq_domain_needed %}
+domain-needed
+{% endif %}
+{% if dnsmasq_bogus_priv %}
+bogus-priv
+{% endif %}
+{% if dnsmasq_expand_hosts %}
+expand-hosts
+{% endif %}
+{% for server in dnsmasq_servers %}
+server={{ server }}
+{% endfor %}
+{% for record in dnsmasq_host_records %}
+host-record={{ record }}
+{% endfor %}
+{% for record in dnsmasq_cname_records %}
+cname={{ record }}
+{% endfor %}
+{% for address in dnsmasq_addresses %}
+address={{ address }}
+{% endfor %}
+{% endif %}
+
+# DHCP
+{% if dnsmasq_domain is not none and not dnsmasq_dns_enabled %}
+domain={{ dnsmasq_domain }}
+{% endif %}
+{% if dnsmasq_dhcp_authoritative %}
+dhcp-authoritative
+{% endif %}
+{% for range in dnsmasq_dhcp_ranges %}
+dhcp-range={{ range }}
+{% endfor %}
+{% for host in dnsmasq_dhcp_hosts %}
+dhcp-host={{ host }}
+{% endfor %}
+{% for option in dnsmasq_dhcp_options %}
+dhcp-option={{ option }}
+{% endfor %}
+
+# DHCP client classification
+{% for match in dnsmasq_dhcp_matches %}
+dhcp-match={{ match }}
+{% endfor %}
+{% for vendorclass in dnsmasq_dhcp_vendorclasses %}
+dhcp-vendorclass={{ vendorclass }}
+{% endfor %}
+
+# PXE
+{% for boot in dnsmasq_dhcp_boot %}
+dhcp-boot={{ boot }}
+{% endfor %}
+{% for service in dnsmasq_pxe_services %}
+pxe-service={{ service }}
+{% endfor %}
+{% if dnsmasq_pxe_prompt is not none %}
+pxe-prompt={{ dnsmasq_pxe_prompt }}
+{% endif %}
+
+# TFTP
+{% if dnsmasq_enable_tftp %}
+enable-tftp
+tftp-root={{ dnsmasq_tftp_root }}
+{% if dnsmasq_tftp_secure %}
+tftp-secure
+{% endif %}
+{% endif %}
+
+# IPv6
+{% if dnsmasq_enable_ra %}
+enable-ra
+{% endif %}
+
+# Logging
+{% if dnsmasq_log_queries %}
+log-queries
+{% endif %}
+{% if dnsmasq_log_dhcp %}
+log-dhcp
+{% endif %}
+{% if dnsmasq_log_facility is not none %}
+log-facility={{ dnsmasq_log_facility }}
+{% endif %}
+
+# Additional configurations
+{% for option in dnsmasq_extra_options %}
+{{ option }}
+{% endfor %}
+

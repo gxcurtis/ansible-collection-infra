@@ -1,0 +1,31 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for dnsmasq
+
+- name: Install dnsmasq
+  ansible.builtin.package:
+    name: dnsmasq
+    state: present
+
+- name: Configure dnsmasq
+  ansible.builtin.template:
+    src: dnsmasq.conf.j2
+    dest: /etc/dnsmasq.d/10-ansible.conf
+    owner: root
+    group: root
+    mode: "0644"
+    trim_blocks: true
+    lstrip_blocks: true
+    validate: "/usr/sbin/dnsmasq --test --conf-file=%s"
+  notify: Restart dnsmasq
+
+- name: Configure firewall
+  ansible.builtin.import_tasks:
+    file: firewall.yml
+  when: dnsmasq_manage_firewall
+
+- name: Start/Enable dnsmasq service
+  ansible.builtin.service:
+    name: dnsmasq
+    state: started
+    enabled: true

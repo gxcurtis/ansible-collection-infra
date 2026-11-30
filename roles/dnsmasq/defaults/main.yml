@@ -1,0 +1,62 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for dnsmasq
+
+# Service
+dnsmasq_manage_firewall: false
+dnsmasq_firewall_zone: null
+dnsmasq_firewall_permanent: true
+dnsmasq_firewall_immediate: true
+
+# Network
+dnsmasq_interfaces: []
+dnsmasq_except_interfaces: []
+dnsmasq_listen_addresses:
+  - 127.0.0.1
+dnsmasq_bind_interfaces: true
+
+# DNS
+dnsmasq_dns_enabled: true
+dnsmasq_dns_port: 53
+dnsmasq_domain: null
+dnsmasq_servers: []
+dnsmasq_no_resolv: false
+dnsmasq_no_hosts: false
+dnsmasq_domain_needed: true
+dnsmasq_bogus_priv: true
+dnsmasq_cache_size: 150
+dnsmasq_expand_hosts: false
+
+# DNS records
+dnsmasq_host_records: []
+dnsmasq_cname_records: []
+dnsmasq_addresses: []
+
+# DHCP
+dnsmasq_dhcp_ranges: []
+dnsmasq_dhcp_hosts: []
+dnsmasq_dhcp_options: []
+dnsmasq_dhcp_authoritative: false
+
+# PXE
+dnsmasq_pxe_services: []
+dnsmasq_pxe_prompt: null
+dnsmasq_dhcp_boot: []
+dnsmasq_dhcp_matches: []
+dnsmasq_dhcp_vendorclasses: []
+
+# TFTP
+dnsmasq_enable_tftp: false
+dnsmasq_tftp_root: /var/lib/tftpboot
+dnsmasq_tftp_secure: false
+
+# IPv6
+dnsmasq_enable_ra: false
+
+# Logging
+dnsmasq_log_queries: false
+dnsmasq_log_dhcp: false
+dnsmasq_log_facility: null
+
+# Additional configuration
+dnsmasq_extra_options: []

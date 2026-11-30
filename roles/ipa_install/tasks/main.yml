@@ -15,16 +15,22 @@
     - name: Include server ipa install role
       include_role:
         name: freeipa.ansible_freeipa.ipaserver
+      vars:
+        state: "{{ ipa_install_state }}"
       when: ipa_install_role == 'server'
 
     - name: Include replica ipa install role
       include_role:
         name: freeipa.ansible_freeipa.ipareplica
+      vars:
+        state: "{{ ipa_install_state }}"
       when: ipa_install_role == 'replica'
 
     - name: Include client ipa install role
       include_role:
         name: freeipa.ansible_freeipa.ipaclient
+      vars:
+        state: "{{ ipa_install_state }}"
       when: ipa_install_role == 'client'
     
   always:

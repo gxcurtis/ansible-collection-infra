@@ -1,0 +1,52 @@
+---
+- name: Allow DNS through firewall
+  ansible.posix.firewalld:
+    service: dns
+    zone: "{{ dnsmasq_firewall_zone | default(omit, true) }}"
+    permanent: "{{ dnsmasq_firewall_permanent }}"
+    immediate: "{{ dnsmasq_firewall_immediate }}"
+    state: enabled
+  when:
+    - dnsmasq_dns_enabled
+    - dnsmasq_dns_port == 53
+
+- name: Allow custom DNS port through firewall
+  ansible.posix.firewalld:
+    port: "{{ dnsmasq_dns_port }}/{{ item }}"
+    zone: "{{ dnsmasq_firewall_zone | default(omit, true) }}"
+    permanent: "{{ dnsmasq_firewall_permanent }}"
+    immediate: "{{ dnsmasq_firewall_immediate }}"
+    state: enabled
+  loop:
+    - tcp
+    - udp
+  when:
+    - dnsmasq_dns_enabled
+    - dnsmasq_dns_port != 53
+
+- name: Allow DHCP through firewall
+  ansible.posix.firewalld:
+    service: dhcp
+    zone: "{{ dnsmasq_firewall_zone | default(omit, true) }}"
+    permanent: "{{ dnsmasq_firewall_permanent }}"
+    immediate: "{{ dnsmasq_firewall_immediate }}"
+    state: enabled
+  when: dnsmasq_dhcp_ranges | length > 0
+
+- name: Allow ProxyDHCP through firewall
+  ansible.posix.firewalld:
+    port: 4011/udp
+    zone: "{{ dnsmasq_firewall_zone | default(omit, true) }}"
+    permanent: "{{ dnsmasq_firewall_permanent }}"
+    immediate: "{{ dnsmasq_firewall_immediate }}"
+    state: enabled
+  when: dnsmasq_dhcp_ranges | select('search', ',proxy(,|$)') | list | length > 0
+
+- name: Allow TFTP through firewall
+  ansible.posix.firewalld:
+    service: tftp
+    zone: "{{ dnsmasq_firewall_zone | default(omit, true) }}"
+    permanent: "{{ dnsmasq_firewall_permanent }}"
+    immediate: "{{ dnsmasq_firewall_immediate }}"
+    state: enabled
+  when: dnsmasq_enable_tftp

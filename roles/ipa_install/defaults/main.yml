@@ -3,12 +3,13 @@
 # defaults file for ipa_install
 
 ### BEGIN REQUIRED ###
-ipa_install_domain: ''
-ipa_install_dm_password: ''
-ipa_install_admin_password: ''
+ipa_install_state: present # Or absent
+ipa_install_domain: null
+ipa_install_dm_password: null
+ipa_install_admin_password: null
 ipa_install_servers: 
-  - hostname: ''
-    ip: ''
+  - hostname: null
+    ip: null
     replica: false
 #### END REQUIRED ####
 
