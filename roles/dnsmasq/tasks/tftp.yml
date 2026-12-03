@@ -1,0 +1,19 @@
+- name: Create tftp root directory
+  ansible.builtin.file:
+    path: "{{ dnsmasq_tftp_root }}"
+    state: directory
+    mode: 0755
+    owner: root
+    group: root
+
+- name: Set selinux fcontext
+  community.general.sefcontext:
+    target: "{{ dnsmaaq_tftp_root }}(/.*)?"
+    setype: tftpdir_t
+    state: present
+
+- name: Restorecon tftp root
+  ansible.builtin.command:
+    cmd: restorecon -R {{ dnsmasq_tftp_root }}
+  changed_when: false
+  
