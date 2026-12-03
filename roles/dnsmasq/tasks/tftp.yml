@@ -8,7 +8,7 @@
 
 - name: Set selinux fcontext
   community.general.sefcontext:
-    target: "{{ dnsmaaq_tftp_root }}(/.*)?"
+    target: "{{ dnsmasq_tftp_root }}(/.*)?"
     setype: tftpdir_t
     state: present
 
