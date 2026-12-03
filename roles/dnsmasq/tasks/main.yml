@@ -22,7 +22,7 @@
 - name: Setup tftp
   ansible.builtin.import_tasks:
     file: tftp.yml
-  when: dnsmaq_enable_tftp
+  when: dnsmasq_enable_tftp
 
 - name: Configure firewall
   ansible.builtin.import_tasks:
