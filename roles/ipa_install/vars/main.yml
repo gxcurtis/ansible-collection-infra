@@ -71,8 +71,8 @@ ipaclient_dns_servers: "{{ ipa_install_servers | map(attribute='ip') | list }}"
 ipaclient_setup_firewalld: true
 ipaclient_force_join: "{{ ipa_install_force }}"
 ipaclient_no_ntp: true
-ipaclient_no_ssh: true
-ipaclient_no_sshd: true
+ipaclient_no_ssh: "{{ ipa_install_no_ssh }}"
+ipaclient_no_sshd: "{{ ipa_install_no_ssh }}"
 ipaclient_mkhomedir: true
 
 ipaclient_configure_dns_resolver: true

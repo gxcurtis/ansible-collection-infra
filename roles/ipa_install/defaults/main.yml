@@ -25,4 +25,5 @@ ipa_install_forwarders:
 ipa_install_idstart: 60000
 ipa_install_idmax: 69999
 ipa_install_force: false
+ipa_install_no_ssh: false
 #### END DEFAULTS ####
