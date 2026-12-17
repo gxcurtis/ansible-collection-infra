@@ -99,6 +99,6 @@ ksb_luks_passphrase: ''
 ksb_skip_raid: false
 
 ksb_kickstarts:
-  - dest:
+  - dest: ''
     hostname: ''
     bootproto: dhcp
