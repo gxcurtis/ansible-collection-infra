@@ -1,0 +1,104 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for ksbuilder
+
+ksb_lang: en_US.UTF-8
+ksb_keyboard:
+  vckeymap: us
+  xlayouts: us
+ksb_timezone: Etc/UTC
+ksb_timesources:
+  - time.google.com
+  - time.cloudflare.com
+ksb_after_installation: reboot
+ksb_interface: graphical
+ksb_nameservers:
+  - 8.8.8.8
+  - 1.1.1.1
+ksb_firewall:
+  enabled: true
+  system_defaults: true
+  ssh: true
+  http: false
+  ftp: false
+  ports: []
+  services: []
+ksb_bootloader:
+  location: mbr
+  user: root
+  password: ''
+  iscrypted: true
+  append_args: []
+ksb_users:
+  - name: ansible
+    password: ''
+    iscrypted: true
+    homedir: /home/ansible
+    shell: /bin/bash
+    gecos: 'Ansible'
+    groups:
+      - wheel
+ksb_partfile: /tmp/part-include
+ksb_boot_size: 1024
+ksb_boot_efi_size: 600
+ksb_volume_group: os
+ksb_logical_volumes:
+  - name: root
+    mount: /
+    fstype: xfs
+    size: 20480
+    max_size: 102400
+  - name: home
+    mount: /home
+    fstype: xfs
+    size: 10240
+    max_size: 102400
+  - name: scratch
+    mount: /scratch
+    fstype: xfs
+    size: 10240
+    max_size: 102400
+  - name: var
+    mount: /var
+    fstype: xfs
+    size: 8192
+    max_size: 51200
+  - name: tmp
+    mount: /tmp
+    fstype: xfs
+    size: 2048
+    max_size: 8192
+  - name: vartmp
+    mount: /var/tmp
+    fstype: xfs
+    size: 2048
+    max_size: 8192
+  - name: varlog
+    mount: /var/log
+    fstype: xfs
+    size: 2048
+    max_size: 16384
+  - name: journal
+    mount: /var/log/journal
+    fstype: xfs
+    size: 2048
+    max_size: 16834
+  - name: audit
+    mount: /var/log/audit
+    fstype: xfs
+    size: 2048
+    max_size: 16384
+  - name: swap
+    mount: swap
+    fstype: swap
+    size: 4096
+    max_size: 32768
+
+ksb_disk_percent: 80
+ksb_luks_passphrase: ''
+ksb_skip_raid: false
+
+ksb_kickstarts:
+  - dest:
+    hostname: ''
+    bootproto: dhcp
