@@ -1,3 +1,38 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for nginx
+
+- name: Install nginx
+  ansible.builtin.package:
+    name: nginx
+    state: present
+
+- name: Configure virtual servers
+  ansible.builtin.template:
+    src: virtual_servers.conf.j2
+    dest: "/etc/nginx/conf.d/{{ item.key }}.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ nginx_virtual_servers | dict2items }}"
+  when: item.value.state | default('present') == 'present'
+  notify: Reload nginx
+
+- name: Remove absent virtual servers
+  ansible.builtin.file:
+    path: "/etc/nginx/conf.d/{{ item.key }}.conf"
+    state: absent
+  loop: "{{ nginx_virtual_servers | dict2items }}"
+  when: item.value.state | default('present') == 'absent'
+  notify: Reload nginx
+
+- name: Validate nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Enable and start nginx
+  ansible.builtin.systemd_service:
+    name: nginx
+    enabled: true
+    state: started

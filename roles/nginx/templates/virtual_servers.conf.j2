@@ -1,0 +1,41 @@
+{% macro directives(config, names) %}
+{% for name in names if name in config and config[name] is not none %}
+{% set value = config[name] %}
+{% if name == 'listen' %}
+{% set values = value if value is sequence and value is not string else [value] %}
+{% for entry in values %}
+{{ name }} {{ entry }};
+{% endfor %}
+{% elif value is boolean %}
+{{ name }} {{ 'on' if value else 'off' }};
+{% elif value is sequence and value is not string %}
+{{ name }} {{ value | join(' ') }};
+{% else %}
+{{ name }} {{ value }};
+{% endif %}
+{% endfor %}
+{% endmacro %}
+{% set shared = [
+    'root',
+    'index',
+    'autoindex',
+    'autoindex_exact_size',
+    'autoindex_localtime',
+    'try_files'
+] %}
+# {{ ansible_managed }}
+
+{% for server in item.value.servers %}
+server {
+{{ directives(server, ['listen', 'server_name'] + shared) | trim | indent(4, true) }}
+{% for location in server.locations | default([]) %}
+
+    location {{ location.path }} {
+{{ directives(location, shared + ['alias', 'proxy_pass']) | trim | indent(8, true) }}
+    }
+{% endfor %}
+}
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
