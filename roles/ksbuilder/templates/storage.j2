@@ -1,47 +1,37 @@
-#!/usr/bin/bash
-#%pre --interpreter=/usr/bin/bash --log=/tmp/pre-kickstart.log --erroronfail
+%include {{ ksb_partfile }}
 
-# TODO Jinja2
-partfile="/tmp/part-include"
-vgname=os
+%pre --interpreter=/usr/bin/bash --log=/tmp/pre-kickstart.log --erroronfail
 
-# TODO Jinja2
+partfile="{{ ksb_partfile }}"
+vgname={{ ksb_volume_group }}
+
 # Sizes in MiB
-bootefi_size=512
-boot_size=1024
+bootefi_size={{ ksb_bootefi_size }}
+boot_size={{ ksb_boot_size }}
 
-# Min/Max disk size in bytes
-(( MIN_SIZE = #TODO ))
-(( MAX_SIZE = #TODO ))
-
-# TODO Jinja2
-lv_root=("/" "root" "xfs" 20480)
-lv_home=("/home" "home" "xfs" 10240)
-lv_scratch=("/scratch" "scratch" "xfs" 2048)
-lv_tmp=("/tmp" "tmp" "xfs" 2048)
-lv_var=("/var" "var" "xfs" 2048)
-lv_vartmp=("/var/tmp" "vartmp" "xfs" 2048)
-lv_varlog=("/var/log" "varlog" "xfs" 2048)
-lv_journal=("/var/log/journal" "journal" "xfs" 2048)
-lv_audit=("/var/log/audit" "audit" "xfs" 2048)
-lv_swap=("swap" "swap" "swap" 4096)
+# LVs (mount name fstype size_mib maxsize_mib)
 {% for lv in ksb_logical_volumes %}
-
+lv_{{ lv.name }}=("{{ lv.mount }}" "{{ lv.name }}" "{{ lv.fstype }}" {{ lv.size }} {{ lv.max_size }})
 {% endfor %}
 
-
-# TODO Jinja2
 # Array of logical volume arrays
-LOGVOLS=(lv_root  lv_home  lv_scratch  lv_tmp  lv_var  lv_vartmp  lv_varlog  lv_journal  lv_audit  lv_swap)
+LOGVOLS=({{ ksb_logical_volumes | map(attribute="name") | map('regex_replace', '^', 'lv_') | join(" ") }})
+
+# Calculate minimum size disk
+MIN_SIZE=0
+for logvol in "${LOGVOLS[@]}"; do
+    declare -a lv="$logvol"
+    (( byte_size = lv[3] * 1024 ** 2 ))
+    (( MIN_SIZE += byte_size ))
+done
 
 # Output logical volumes defined in LOGVOLS
 emit_lvm() {
-  printf '%s\n' "volgroup $vgname pv.01 --reserved-percent={{ ksb_reserved_percent }}" #TODO
+  printf '%s\n' "volgroup $vgname pv.01 --reserved-percent={{ ksb_reserved_percent }}" 
 
   for logvol in "${LOGVOLS[@]}"; do
     local -n lv="$logvol"
 
-    # Scale up logical volume by calculated factor (lv[3] = size)
     printf 'logvol %s --vgname=%s --name=%s --fstype=%s --size=%s --grow --maxsize=%s\n' \
       "${lv[0]}" \
       "${vgname}" \
@@ -64,7 +54,7 @@ zerombr
 
 part /boot/efi --fstype=efi --size=$bootefi_size --ondisk=$os_disk
 part /boot --fstype=xfs --size=$boot_size --ondisk=$os_disk
-part pv.01 --fstype=lvmpv --size=1 --grow --ondisk=$os_disk
+part pv.01 --fstype=lvmpv --size=1 --grow --ondisk=$os_disk {% if ksb_luks_passphrase %}--encrypted --passphrase={{ ksb_pass_phrase }}{% endif %}
 
 EOF
 }
@@ -82,34 +72,47 @@ clearpart --all --initlabel --drives=$os_disk1,$os_disk2
 zerombr
 
 part raid.01 --size=$bootefi_size --ondisk=$os_disk1
-part raid.02 --size=$bootefi_size --ondisk=$os_disk2
-raid /boot/efi --device=md0 --level=1 --fstype=efi raid.01 raid.02
+part raid.11 --size=$bootefi_size --ondisk=$os_disk2
+raid /boot/efi --device=md0 --level=1 --fstype=efi raid.01 raid.11
 
-part raid.11 --size=$boot_size --ondisk=$os_disk1
+part raid.02 --size=$boot_size --ondisk=$os_disk1
 part raid.12 --size=$boot_size --ondisk=$os_disk2
-raid /boot --device=md1 --level=1 --fstype=xfs raid.11 raid.12
+raid /boot --device=md1 --level=1 --fstype=xfs raid.02 raid.12
 
-part raid.21 --size=1 --grow --ondisk=$os_disk1
-part raid.22 --size=1 --grow --ondisk=$os_disk2
-raid pv.01 --device=md2 --level=1 --fstype=lvmpv raid.21 raid.22
+part raid.03 --size=1 --grow --ondisk=$os_disk1
+part raid.13 --size=1 --grow --ondisk=$os_disk2
+raid pv.01 --device=md2 --level=1 --fstype=lvmpv raid.03 raid.13 {% if ksb_luks_passphrase %}--encrypted --passphrase={{ ksb_pass_phrase }}{% endif %}
 
 EOF
 }
 
+# Disk check function
+check_disk() {
+    local name="$1"
+    local size="$2"
+    local removable="$3"
+    local ignore_labels=({{ ksb_ignore_labels | join(" ") }})
+    local label
 
-ignore_disks=() #TODO 
+    [[ "$name" =~ ^(vd|sd|nvme) ]] || return 1
+    (( MIN_SIZE <= size )) || return 1
+    ((removable == 0)) || return 1
+    for label in "${ignore_labels[@]}"; do
+        [[ "$name" != "$(lsblk -dno PKNAME /dev/disk/by-label/"$label")" ]] || return 1
+    done
+  
+    return 0
+}
+
+# Filter for disk candidates
 filtered_disks=()
 smallest_disk=''
 smallest_disk_size=0
 
-# Filter for qualified disks
 while read -r name size removable; do
-    ((removable == 0)) || continue
-    [[ "$name" =~ ^(vd|sd|nvme) ]] || continue
-    (( MIN_SIZE <= size && size <= MAX_SIZE )) || continue
+    check_disk "$name" "$size" "$removable" || continue
 
     if (( smallest_disk_size == 0 || size < smallest_disk_size )); then
-    # Set initial smallest disk
         smallest_disk="$name"
         smallest_disk_size="$size"
         filtered_disks=("$smallest_disk")

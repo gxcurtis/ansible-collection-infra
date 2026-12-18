@@ -2,46 +2,109 @@
 ---
 # defaults file for ksbuilder
 
+ksb_kickstart_name: ksbuild
+ksb_directory: /opt/kickstarts
+ksb_interpreter:
+ksb_pre_log: /tmp/pre-ks.log
+ksb_post_log: /tmp/post-ks.log
+ksb_vars_files: [] # Define vars files to loop over, one per kickstart file
+
+ksb_pre_scripts: []
+#  - src: ''
+#    log: /tmp/pre-ks.log
+#    interpreter: /usr/bin/bash
+
+ksb_post_scripts: []
+#  - src: ''
+#    log: /root/post-ks.log
+#    interpreter: /usr/bin/bash
+
 ksb_lang: en_US.UTF-8
 ksb_keyboard:
   vckeymap: us
   xlayouts: us
 ksb_timezone: Etc/UTC
 ksb_timesources:
-  - time.google.com
-  - time.cloudflare.com
-ksb_after_installation: reboot
-ksb_interface: graphical
+  - source: time.google.com
+    type: server  # can be server or pool
+  - source: time.cloudflare.com
+    type: server  # can be server or pool
+
+ksb_after_action: reboot  # can be reboot, halt, or poweroff
+ksb_interface: graphical  # can be graphical, text, or cmdline
+
+ksb_hostname: ''
+ksb_ipaddr: '' # setting ipaddr implies bootproto static
+      
+ksb_netmask: 255.255.255.0
+ksb_gateway: ''
+ksb_ipv6_disabled: false
+ksb_no_default_route: false
 ksb_nameservers:
   - 8.8.8.8
   - 1.1.1.1
+
+#ksb_bridge_interface:
+#  bridgeopts: []
+#  bridgeslaves: []
+#ksb_bond_interface:
+#  bondopts: []
+#  bondslaves: []
+#vlan_interfaces:
+#  - id: ''
+#    ifname: ''
+
 ksb_firewall:
   enabled: true
   system_defaults: true
   ssh: true
   http: false
   ftp: false
-  ports: []
+  smtp: false
+  ports: [] # form of PORT/proto
   services: []
-ksb_bootloader:
-  location: mbr
-  user: root
-  password: ''
-  iscrypted: true
-  append_args: []
-ksb_users:
-  - name: ansible
-    password: ''
-    iscrypted: true
-    homedir: /home/ansible
-    shell: /bin/bash
-    gecos: 'Ansible'
-    groups:
-      - wheel
+
+ksb_selinux: enforcing # can be enforcing, permissive, or disabled
+
+ksb_rootpw: ''
+ksb_rootpw_iscrypted: true
+ksb_rootpw_allow_ssh: true
+
+ksb_bootloader_user: root
+ksb_bootloader_location: mbr
+ksb_bootloader_password: ''
+ksb_bootloader_iscrypted: true
+ksb_bootloader_kwargs: []
+#  - fips=1
+#  - ip=dhcp
+#  - rd.neednet=1
+#  - console=tty0
+#  - console=ttyS0,115200n8
+
+ksb_repos: []
+#  - name: repo
+#    baseurl: repo.home.arpa
+#    install: false
+
+ksb_groups: []
+#  - name: admins
+#    gid: 2001
+
+ksb_users: []
+#  - name: ansible
+#    password: ''
+#    iscrypted: true
+#    homedir: /home/ansible
+#    shell: /bin/bash
+#    gecos: 'Ansible'
+#    groups:
+#      - wheel
+
 ksb_partfile: /tmp/part-include
-ksb_boot_size: 1024
-ksb_boot_efi_size: 600
 ksb_volume_group: os
+ksb_boot_size: 1024
+ksb_bootefi_size: 512 
+
 ksb_logical_volumes:
   - name: root
     mount: /
@@ -94,11 +157,8 @@ ksb_logical_volumes:
     size: 4096
     max_size: 32768
 
-ksb_disk_percent: 80
+ksb_reserved_percent: 20
 ksb_luks_passphrase: ''
-ksb_skip_raid: false
+ksb_ignore_labels: []
+#  - INSTALL
 
-ksb_kickstarts:
-  - dest: ''
-    hostname: ''
-    bootproto: dhcp
