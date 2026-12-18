@@ -3,10 +3,10 @@
 # defaults file for ksbuilder
 
 ksb_kickstart_name: ksbuild
-ksb_directory: /opt/kickstarts
+ksb_directory: /tmp
 ksb_interpreter:
 ksb_pre_log: /tmp/pre-ks.log
-ksb_post_log: /tmp/post-ks.log
+ksb_post_log: /root/post-ks.log
 ksb_vars_files: [] # Define vars files to loop over, one per kickstart file
 
 ksb_pre_scripts: []

@@ -69,18 +69,20 @@ user --name={{ user.name }}
 {% include storage.j2 -%}
 
 {%- for script in ksb_pre_scripts %}
-%pre --interpreter={{ script.interpreter | default('/usr/bin/bash') }} {{ script.log | default('/root/pre-ks.log') }}
+%pre --interpreter={{ script.interpreter | default('/usr/bin/bash') }} --log={{ script.log | default('/root/pre-ks.log') }}
+# {{ script.description }}
 {%- if script.erronfail | default(true) %} --erroronfail{% ensif %}
-{{ lookup('file', script) }}
+{{ lookup('file', script.path) }}
 %end
 {% endfor %}
 
 {% include packages.j2 %}
 
 {%- for script in ksb_post_scripts %}
-%post --interpreter={{ script.interpreter | default('/usr/bin/bash') }} {{ script.log | default('/root/post-ks.log') }}
+%post --interpreter={{ script.interpreter | default('/usr/bin/bash') }} --log={{ script.log | default('/root/post-ks.log') }}
+# {{ script.description }}
 {%- if script.erronfail | default(true) %} --erroronfail{% ensif %}
-{{ lookup('file', script) }}
+{{ lookup('file', script.path) }}
 %end
 {% endfor %}
 
