@@ -1,0 +1,28 @@
+%post --interpreter={{ ksb_interpreter }} --log={{ ksb_post_log }}
+
+{% if ksb_bootloader_user != 'root' %}
+# grub user: {{ ksb_bootloader_user }}
+sed -i \
+    -e 's/set superusers="root"/set superusers="{{ ksb_bootloader_user }}"/' \
+    -e 's/password_pbkdf2 root /password_pbkdf2 {{ ksb_bootloader_user }} /' \
+    /etc/grub.d/01_users
+
+grub2-mkconfig -o /boot/grub2/grub.cfg
+
+{% endif %}
+{% if ksb_firewall.enabled | default(true) %}
+# Configure default firewall zone
+target_zone={{ ksb_firewall.zone | default('drop') }}
+
+firewall-offline-cmd --list-services | xargs -r -I{} firewall-offline-cmd --zone="$target_zone" --add-service={}
+firewall-offline-cmd --list-ports | xargs -r -I{} firewall-offline-cmd --zone="$target_zone" --add-port={}
+
+{% if ksb_firewall.icmp_inversion | default(false) %}firewall-offline-cmd --zone="$target_zone" --add-icmp-block-inversion{% endif %}
+
+{% if ksb_firewall.icmp_blocks | default([]) %}firewall-offline-cmd --zone="$target_zone" --add-icmp-block={{ '{' ~ (ksb_firewall.icmp_blocks | join(',')) ~ '}' }}{% endif %}
+
+
+firewall-offline-cmd --set-default-zone="$target_zone"
+
+{% endif %}
+%end

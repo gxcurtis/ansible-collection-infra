@@ -1,3 +1,21 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for ksbuilder
+
+- name: Build kickstart
+  ansible.builtin.template:
+    src: ksbuild.ks.j2
+    dest: "{{ ksb_directory }}/{{ ksb_name }}.ks"
+    mode: 640
+  when: ksb_vars_files | length == 0
+
+- name: Build kickstarts from yamls
+  ansible.builtin.include_tasks: ksbuild_list.yml
+  loop: "{{ ksb_vars_files }}"
+  loop_control:
+    loop_var: ks_vars_file
+    index_var: ks_vars_index
+    label: "{{ ksb_name }}"
+  when: ksb_vars_files | length > 0
+  
+    

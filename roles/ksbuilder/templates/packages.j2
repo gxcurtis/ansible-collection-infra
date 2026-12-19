@@ -1,15 +1,13 @@
 %packages
+{%- if ksb_packages_ignore_missing %} --ignoremissing{% endif %}
+{%- if ksb_packages_ignore_broken %} --ignorebroken{% endif %}
 
-{%- if ksb_pkgs_ignore_missing %} --ignoremissing{% endif %}
-{%- if ksb_pkgs_ignore_broken %} --ignorebroken{% endif %}
 @^{{ ksb_env_package }}
-
-{%- for gp in ksb_group_packages %}
+{% for gp in ksb_group_packages %}
 @{{ gp }}
-{%- ensfor %}
-
-{%- for p in ksb_packages %}
+{% endfor %}
+{% for p in ksb_packages %}
 {{ p }}
-{%- endfor %}
+{% endfor %}
 %end
 

@@ -1,27 +1,32 @@
-# {{ ksb_kickstart_name }}.ks
+#jinja2: comment_start_string:'{=', comment_end_string:'=}'
+# {{ ksb_name }}.ks
 lang {{ ksb_lang }}
 keyboard --vckeymap={{ ksb_keyboard.vckeymap }} --xlayouts='{{ ksb_keyboard.xlayouts }}'
 timezone {{ ksb_timezone }} --utc
-{%- for ts in ksb_timesources %}
+{% for ts in ksb_timesources %}
 timesource --ntp-{{ ts.type }}={{ ts.source }}
-{%- endfor %}
+{% endfor %}
 {{ ksb_interface }}
 {{ ksb_after_action }}
 firstboot --disabled
 eula --agreed
+selinux --{{ ksb_selinux }}
+
 {% for repo in ksb_repos %}
-repo --name={{ repo.name }} --baseurl={{ repo.baseurl }} {%- if repo.install %} --install{% endif %}
-{%- endfor %}
+repo --name={{ repo.name }} --baseurl='{{ repo.baseurl }}'{{ ' --install' if repo.install else '' }}
+{% endfor %}
 
 network --device=link --activate 
-{%- if ksb_ipaddr %} --bootproto=static --ip={{ ksb_ipaddr }} --netmask={{ ksb_netmask }}{%- if ksb_gateway %} --gateway={{ ksb gateway }}{% endif %}
+{%- if ksb_ipaddr %} --bootproto=static --ip={{ ksb_ipaddr }} --netmask={{ ksb_netmask }}{% endif %} 
+{%- if ksb_gateway %} --gateway={{ ksb_gateway }}{% endif %}
 {%- if not ksb_ipaddr %} --bootproto=dhcp{% endif %}
 {%- if ksb_no_default_route %} --nodefroute{% endif %}
 {%- if ksb_ipv6_disabled %} --noipv6{% endif %}
-{%- if ksb_nameservers %} --nameservers={{ ksb_nameservers | join(" ") }}{%- endif %}
+{%- if ksb_nameservers %} --nameservers={{ ksb_nameservers | join(",") }}{% endif %}
 {%- if ksb_hostname %} --hostname={{ ksb_hostname }}{% endif %}
 
-{%- if not ksb_firewall.enabled | default(false) %}
+
+{% if not ksb_firewall.enabled | default(false) %}
 firewall --disable
 {%- else %}
 firewall --enable
@@ -35,54 +40,52 @@ firewall --enable
 {%- if ksb_firewall.ports %} --port={{ ksb_firewall.ports | join(',') }}{% endif %}
 {%- if ksb_firewall.services %} --service={{ ksb_firewall.services | join(',') }}{% endif %}
 
-selinux --{{ ksb_selinux }}
 
-{% if ksb_rootpw -%}
+{% if ksb_rootpw %}
 rootpw 
   {%- if ksb_rootpw_allow_ssh %} --allow-ssh{% endif %}
-  {%- if ksb_rootpw_iscrypted %} --iscrypted {% endif %} {{ ksb_rootpw }}
-{%- endif %}
+  {%- if ksb_rootpw_iscrypted %} --iscrypted{% endif %} {{ ksb_rootpw }}
+{% endif %}
 
 # Grub superuser: {{ ksb_bootloader_user }}
 bootloader --location={{ ksb_bootloader_location }}
 {%- if ksb_bootloader_kwargs %} --append="{{ ksb_bootloader_kwargs | join(' ') }}"{% endif %}
-{%- if ksb_bootloader_iscrypted %} --iscrypted{% endif %}
-{%- if ksb_bootloader_password %} --password={{ ksb_bootloader_password }}"{% endif %}
-
+{%- if ksb_bootloader_password and ksb_bootloader_iscrypted %} --iscrypted{% endif %}
+{%- if ksb_bootloader_password %} --password='{{ ksb_bootloader_password }}'{% endif %}
 {% for group in ksb_groups %}
 group --name={{ group.name }}
 {%- if group.gid | default('') %} --gid={{ group.gid }}{% endif %}
-{% endfor %}
+{%- endfor %}
 
 {% for user in ksb_users %}
 user --name={{ user.name }} 
   {%- if user.homedir | default('') %} --homedir={{ user.homedir }}{% endif %}
   {%- if user.password | default('') %} --password={{ user.password }}{% endif %}
   {%- if user.iscrypted | default(true) %} --iscrypted{% endif %}
-{% endif %}
   {%- if user.shell | default('') %} --shell={{ user.shell }}{% endif %}
   {%- if user.gecos | default('') %} --gecos='{{ user.gecos }}'{% endif %}
   {%- if user.groups | default([]) %} --groups={{ user.groups | join(',') }}{% endif %}
   {% if user.sshkey | default('') %}sshkey --username={{ user.name }} "{{ user.sshkey }}"{% endif %}
-{%- endfor %}
+{% endfor %}
 
-{% include storage.j2 -%}
+{% include 'packages.j2' %}
+
+{% include 'storage.j2' %}
 
 {%- for script in ksb_pre_scripts %}
 %pre --interpreter={{ script.interpreter | default('/usr/bin/bash') }} --log={{ script.log | default('/root/pre-ks.log') }}
 # {{ script.description }}
-{%- if script.erronfail | default(true) %} --erroronfail{% ensif %}
+{%- if script.erronfail | default(true) %} --erroronfail{% endif %}
 {{ lookup('file', script.path) }}
 %end
 {% endfor %}
 
-{% include packages.j2 %}
+{% include 'post-install.j2' %}
 
 {%- for script in ksb_post_scripts %}
 %post --interpreter={{ script.interpreter | default('/usr/bin/bash') }} --log={{ script.log | default('/root/post-ks.log') }}
 # {{ script.description }}
-{%- if script.erronfail | default(true) %} --erroronfail{% ensif %}
+{%- if script.erronfail | default(true) %} --erroronfail{% endif %}
 {{ lookup('file', script.path) }}
 %end
 {% endfor %}
-

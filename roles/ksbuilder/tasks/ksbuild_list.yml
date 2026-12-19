@@ -1,0 +1,13 @@
+- name: Reset to default kickstart vars
+  ansible.builtin.include_vars:
+    file: "{{ role_path }}/defaults/main.yml"
+
+- name: Load kickstart vars
+  ansible.builtin.include_vars:
+    file: "{{ ks_vars_file }}"
+
+- name: "{{ ksb_name }} | Build kickstart with current vars"
+  ansible.builtin.template:
+    src: ksbuild.ks.j2
+    dest: "{{ ksb_directory | default(ksb_directory) }}/{{ ksb_name | default(ksb_name ~ ks_vars_index) }}.ks"
+    mode: 0640
