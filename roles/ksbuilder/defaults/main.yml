@@ -2,8 +2,8 @@
 ---
 # defaults file for ksbuilder
 
-ksb_name: ksbuild
-ksb_directory: /tmp
+ksb_name: ''
+ksb_directory: "{{ ansible_facts.user_dir }}/kickstarts"
 ksb_interpreter: /usr/bin/bash
 ksb_pre_log: /tmp/pre-ks.log
 ksb_post_log: /root/post-ks.log

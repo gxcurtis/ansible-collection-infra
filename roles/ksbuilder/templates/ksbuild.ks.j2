@@ -11,10 +11,12 @@ timesource --ntp-{{ ts.type }}={{ ts.source }}
 firstboot --disabled
 eula --agreed
 selinux --{{ ksb_selinux }}
+{% if ksb_repos %}
 
 {% for repo in ksb_repos %}
 repo --name={{ repo.name }} --baseurl='{{ repo.baseurl }}'{{ ' --install' if repo.install else '' }}
 {% endfor %}
+{% endif %}
 
 network --device=link --activate 
 {%- if ksb_ipaddr %} --bootproto=static --ip={{ ksb_ipaddr }} --netmask={{ ksb_netmask }}{% endif %} 
