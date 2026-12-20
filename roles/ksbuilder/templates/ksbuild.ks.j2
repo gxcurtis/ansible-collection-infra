@@ -83,11 +83,3 @@ user --name={{ user.name }}
 {% endfor %}
 
 {% include 'post-install.j2' %}
-
-{%- for script in ksb_post_scripts %}
-%post --interpreter={{ script.interpreter | default('/usr/bin/bash') }} --log={{ script.log | default('/root/post-ks.log') }}
-# {{ script.description }}
-{%- if script.erronfail | default(true) %} --erroronfail{% endif %}
-{{ lookup('file', script.path) }}
-%end
-{% endfor %}

@@ -1,4 +1,4 @@
-%post --interpreter={{ ksb_interpreter }} --log={{ ksb_post_log }}
+%post --interpreter={{ ksb_interpreter }} --log={{ ksb_post_log }} {{ '--erroronfail' if ksb_post_erroronfail else '' }}
 
 {% if ksb_bootloader_user != 'root' %}
 # grub user: {{ ksb_bootloader_user }}
@@ -25,4 +25,11 @@ firewall-offline-cmd --list-ports | xargs -r -I{} firewall-offline-cmd --zone="$
 firewall-offline-cmd --set-default-zone="$target_zone"
 
 {% endif %}
+
+{%- for script in ksb_post_scripts %}
+# {{ script.comment }}
+{{ lookup('template', script.path) }}
+
+{% endfor %}
+
 %end

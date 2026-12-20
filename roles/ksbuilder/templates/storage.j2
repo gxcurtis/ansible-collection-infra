@@ -54,7 +54,7 @@ zerombr
 
 part /boot/efi --fstype=efi --size=$bootefi_size --ondisk=$os_disk
 part /boot --fstype=xfs --size=$boot_size --ondisk=$os_disk
-part pv.01 --fstype=lvmpv --size=1 --grow --ondisk=$os_disk {% if ksb_luks_passphrase %}--encrypted --passphrase={{ ksb_pass_phrase }}{% endif %}
+part pv.01 --fstype=lvmpv --size=1 --grow --ondisk=$os_disk {% if ksb_luks_passphrase %}--encrypted --passphrase={{ ksb_luks_passphrase }}{% endif %}
 
 EOF
 }
@@ -81,7 +81,7 @@ raid /boot --device=md1 --level=1 --fstype=xfs raid.02 raid.12
 
 part raid.03 --size=1 --grow --ondisk=$os_disk1
 part raid.13 --size=1 --grow --ondisk=$os_disk2
-raid pv.01 --device=md2 --level=1 --fstype=lvmpv raid.03 raid.13 {% if ksb_luks_passphrase %}--encrypted --passphrase={{ ksb_pass_phrase }}{% endif %}
+raid pv.01 --device=md2 --level=1 --fstype=lvmpv raid.03 raid.13 {% if ksb_luks_passphrase %}--encrypted --passphrase={{ ksb_luks_passphrase }}{% endif %}
 
 EOF
 }
@@ -91,14 +91,18 @@ check_disk() {
     local name="$1"
     local size="$2"
     local removable="$3"
-    local ignore_labels=({{ ksb_ignore_labels | join(" ") }})
-    local label
+    local ignore_disks=({{ ksb_ignore_disks | join(' ') }})
+    local disk disk_name
 
     [[ "$name" =~ ^(vd|sd|nvme) ]] || return 1
     (( MIN_SIZE <= size )) || return 1
     ((removable == 0)) || return 1
-    for label in "${ignore_labels[@]}"; do
-        [[ "$name" != "$(lsblk -dno PKNAME /dev/disk/by-label/"$label")" ]] || return 1
+
+    for disk in "${ignore_disks[@]}"; do
+      disk_name="$(lsblk -dno PKNAME "$disk")"
+      test -n "$disk_name" || disk_name="$(lsblk -dno KNAME "$disk")"
+
+      [[ "$name" != "$disk_name" ]] || return 1
     done
   
     return 0
@@ -121,7 +125,7 @@ while read -r name size removable; do
     else
         continue
     fi
-done < <(lsblk -ndbo NAME,SIZE,RM)
+done < <(lsblk -dbno NAME,SIZE,RM)
 
 num_disks="${#filtered_disks[@]}"
 

@@ -3,21 +3,21 @@
 # defaults file for ksbuilder
 
 ksb_name: ''
-ksb_directory: "{{ ansible_facts.user_dir }}/kickstarts"
+ksb_directory: "{{ playbook_dir }}/kickstarts"
 ksb_interpreter: /usr/bin/bash
 ksb_pre_log: /tmp/pre-ks.log
 ksb_post_log: /root/post-ks.log
 ksb_vars_files: [] # Define vars files to loop over, one per kickstart file
 
 ksb_pre_scripts: []
-#  - src: ''
+#  - comment: ''
+#    path: ''
 #    log: /tmp/pre-ks.log
 #    interpreter: /usr/bin/bash
 
 ksb_post_scripts: []
-#  - src: ''
-#    log: /root/post-ks.log
-#    interpreter: /usr/bin/bash
+#  - comment: ''
+#    path: ''
 
 ksb_lang: en_US.UTF-8
 ksb_keyboard:
@@ -82,7 +82,7 @@ ksb_bootloader_user: root
 ksb_bootloader_location: mbr
 ksb_bootloader_password: ''
 ksb_bootloader_iscrypted: true
-ksb_bootloader_kwargs: []
+ksb_bootloader_append_args: []
 #  - fips=1
 #  - ip=dhcp
 #  - rd.neednet=1
@@ -90,8 +90,8 @@ ksb_bootloader_kwargs: []
 #  - console=ttyS0,115200n8
 
 ksb_repos: []
-#  - name: repo
-#    baseurl: repo.home.arpa
+#  - name: epel
+#    baseurl: 'http://repo.home.arpa/epel'
 #    install: false
 
 ksb_packages_ignore_missing: false
@@ -116,6 +116,7 @@ ksb_users: []
 #    gecos: 'Ansible'
 #    groups:
 #      - wheel
+#    sshkey: ''
 
 ksb_partfile: /tmp/part-include
 ksb_volume_group: os
@@ -176,6 +177,11 @@ ksb_logical_volumes:
 
 ksb_reserved_percent: 20
 ksb_luks_passphrase: ''
-ksb_ignore_labels: []
-#  - INSTALL
-
+ksb_ignore_disks: []
+#  - /dev/{vd,sd,nvme}*
+#  - /dev/disk/by-id/*
+#  - /dev/disk/by-uuid/*
+#  - /dev/disk/by-path/*
+#  - /dev/disk/by-label/*
+#  - /dev/disk/by-partuuid/*
+#  - /dev/disk/by-partlabel/*
