@@ -10,16 +10,16 @@ sed -i \
 grub2-mkconfig -o /boot/grub2/grub.cfg
 
 {% endif %}
-{% if ksb_firewall.enabled | default(true) %}
+{% if ksb_firewall_enabled and ksb_firewall_zone != 'public' %}
 # Configure default firewall zone
-target_zone={{ ksb_firewall.zone | default('drop') }}
+target_zone={{ ksb_firewall_zone }}
 
 firewall-offline-cmd --list-services | xargs -r -I{} firewall-offline-cmd --zone="$target_zone" --add-service={}
 firewall-offline-cmd --list-ports | xargs -r -I{} firewall-offline-cmd --zone="$target_zone" --add-port={}
 
-{% if ksb_firewall.icmp_inversion | default(false) %}firewall-offline-cmd --zone="$target_zone" --add-icmp-block-inversion{% endif %}
+{% if ksb_firewall_icmp_inversion %}firewall-offline-cmd --zone="$target_zone" --add-icmp-block-inversion{% endif %}
 
-{% if ksb_firewall.icmp_blocks | default([]) %}firewall-offline-cmd --zone="$target_zone" --add-icmp-block={{ '{' ~ (ksb_firewall.icmp_blocks | join(',')) ~ '}' }}{% endif %}
+{% if ksb_firewall_icmp_blocks %}firewall-offline-cmd --zone="$target_zone" --add-icmp-block={{ '{' ~ (ksb_firewall_icmp_blocks | join(',')) ~ '}' }}{% endif %}
 
 
 firewall-offline-cmd --set-default-zone="$target_zone"

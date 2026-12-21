@@ -28,19 +28,19 @@ network --device=link --activate
 {%- if ksb_hostname %} --hostname={{ ksb_hostname }}{% endif %}
 
 
-{% if not ksb_firewall.enabled | default(false) %}
+{% if not ksb_firewall_enabled | default(false) %}
 firewall --disable
 {%- else %}
 firewall --enable
 {%- endif %}
 
-{%- if ksb_firewall.system_defaults | default(true) %} --use-system-defaults{% endif %}
-{%- if ksb_firewall.ssh %} --ssh{% endif %}
-{%- if ksb_firewall.http %} --http{% endif %}
-{%- if ksb_firewall.ftp %} --ftp{% endif %}
-{%- if ksb_firewall.smtp %} --smtp{% endif %}
-{%- if ksb_firewall.ports %} --port={{ ksb_firewall.ports | join(',') }}{% endif %}
-{%- if ksb_firewall.services %} --service={{ ksb_firewall.services | join(',') }}{% endif %}
+{%- if ksb_firewall_system_defaults | default(true) %} --use-system-defaults{% endif %}
+{%- if ksb_firewall_ssh %} --ssh{% endif %}
+{%- if ksb_firewall_http %} --http{% endif %}
+{%- if ksb_firewall_ftp %} --ftp{% endif %}
+{%- if ksb_firewall_smtp %} --smtp{% endif %}
+{%- if ksb_firewall_ports %} --port={{ ksb_firewall_ports | join(',') }}{% endif %}
+{%- if ksb_firewall_services %} --service={{ ksb_firewall_services | join(',') }}{% endif %}
 
 
 {% if ksb_rootpw %}
@@ -51,7 +51,7 @@ rootpw
 
 # Grub superuser: {{ ksb_bootloader_user }}
 bootloader --location={{ ksb_bootloader_location }}
-{%- if ksb_bootloader_kwargs %} --append="{{ ksb_bootloader_kwargs | join(' ') }}"{% endif %}
+{%- if ksb_bootloader_append_args %} --append="{{ ksb_bootloader_append_args | join(' ') }}"{% endif %}
 {%- if ksb_bootloader_password and ksb_bootloader_iscrypted %} --iscrypted{% endif %}
 {%- if ksb_bootloader_password %} --password='{{ ksb_bootloader_password }}'{% endif %}
 {% for group in ksb_groups %}
@@ -76,7 +76,7 @@ user --name={{ user.name }}
 
 {%- for script in ksb_pre_scripts %}
 %pre --interpreter={{ script.interpreter | default('/usr/bin/bash') }} --log={{ script.log | default('/root/pre-ks.log') }}
-# {{ script.description }}
+# {{ script.comment }}
 {%- if script.erronfail | default(true) %} --erroronfail{% endif %}
 {{ lookup('file', script.path) }}
 %end

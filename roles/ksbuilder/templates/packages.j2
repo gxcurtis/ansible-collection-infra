@@ -1,10 +1,7 @@
-%packages
-{%- if ksb_packages_ignore_missing %} --ignoremissing{% endif %}
-{%- if ksb_packages_ignore_broken %} --ignorebroken{% endif %}
-
+%packages {{ ' --ignoremissing' if ksb_packages_ignore_missing }}{{ ' --ignorebroken' if ksb_packages_ignore_broken }}
 @^{{ ksb_env_package }}
 {% for gp in ksb_group_packages %}
-@{{ gp }}
+{{ '-@' if gp.excluded else '@' }}{{ gp.name }}{{ ' --optional' if gp.optional | default(false) else '' }}{{ ' --nodefaults' if gp.nodefaults | default(false) else '' }}
 {% endfor %}
 {% for p in ksb_packages %}
 {{ p }}

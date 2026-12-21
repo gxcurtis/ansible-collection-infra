@@ -54,23 +54,22 @@ ksb_nameservers:
 #  - id: ''
 #    ifname: ''
 
-ksb_firewall:
-  enabled: true
-  zone: drop
-  system_defaults: true
-  ssh: true
-  http: false
-  ftp: false
-  smtp: false
-  ports: [] # form of PORT/proto
-  services: []
-  icmp_inversion: true
-  icmp_blocks:
-    - echo-request
-    - echo-reply
-    - destination-unreachable
-    - time-exceeded
-    - parameter-problem
+ksb_firewall_zone: drop
+ksb_firewall_enabled: true
+ksb_firewall_system_defaults: true
+ksb_firewall_ssh: true
+ksb_firewall_http: false
+ksb_firewall_ftp: false
+ksb_firewall_smtp: false
+ksb_firewall_ports: [] # form of PORT/proto
+ksb_firewall_services: []
+ksb_firewall_icmp_inversion: false 
+ksb_firewall_icmp_blocks: []
+#    - echo-request
+#    - echo-reply
+#    - destination-unreachable
+#    - time-exceeded
+#    - parameter-problem
 
 ksb_selinux: enforcing # can be enforcing, permissive, or disabled
 
@@ -97,11 +96,17 @@ ksb_repos: []
 ksb_packages_ignore_missing: false
 ksb_packages_ignore_broken: false
 ksb_env_package: minimal-environment
-ksb_group_packages:
-  - core
-ksb_packages:
-  - vim-enhanced
-  - tmux
+ksb_group_packages: []
+#  - name: core
+#    optional: false
+#    nodefaults: false
+#    excluded: false
+
+ksb_packages: []
+#  - vim-enhanced
+#  - tmux
+#  - -Packagekit
+#  - -nano
 
 ksb_groups: []
 #  - name: admins
