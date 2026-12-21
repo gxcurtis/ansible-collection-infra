@@ -7,6 +7,8 @@ ksb_directory: "{{ playbook_dir }}/kickstarts"
 ksb_interpreter: /usr/bin/bash
 ksb_pre_log: /tmp/pre-ks.log
 ksb_post_log: /root/post-ks.log
+ksb_post_erroronfail: false
+ksb_shared_vars_file: ''
 ksb_vars_files: [] # Define vars files to loop over, one per kickstart file
 
 ksb_pre_scripts: []

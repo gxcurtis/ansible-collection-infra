@@ -1,6 +1,10 @@
 - name: Reset to default kickstart vars
   ansible.builtin.include_vars:
     file: "{{ role_path }}/defaults/main.yml"
+- name: Load shared kickstart vars
+  ansible.builtin.include_vars:
+    file: "{{ ksb_shared_vars_file }}"
+  when: ksb_shared_vars_file
 
 - name: Load kickstart vars
   ansible.builtin.include_vars:

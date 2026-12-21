@@ -20,8 +20,6 @@ firewall-offline-cmd --list-ports | xargs -r -I{} firewall-offline-cmd --zone="$
 {% if ksb_firewall_icmp_inversion %}firewall-offline-cmd --zone="$target_zone" --add-icmp-block-inversion{% endif %}
 
 {% if ksb_firewall_icmp_blocks %}firewall-offline-cmd --zone="$target_zone" --add-icmp-block={{ '{' ~ (ksb_firewall_icmp_blocks | join(',')) ~ '}' }}{% endif %}
-
-
 firewall-offline-cmd --set-default-zone="$target_zone"
 
 {% endif %}

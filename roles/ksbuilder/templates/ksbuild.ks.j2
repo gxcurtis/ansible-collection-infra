@@ -42,7 +42,6 @@ firewall --enable
 {%- if ksb_firewall_ports %} --port={{ ksb_firewall_ports | join(',') }}{% endif %}
 {%- if ksb_firewall_services %} --service={{ ksb_firewall_services | join(',') }}{% endif %}
 
-
 {% if ksb_rootpw %}
 rootpw 
   {%- if ksb_rootpw_allow_ssh %} --allow-ssh{% endif %}
