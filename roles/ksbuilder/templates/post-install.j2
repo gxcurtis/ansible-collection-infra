@@ -28,7 +28,7 @@ firewall-offline-cmd --set-default-zone="$target_zone"
 
 {%- for script in ksb_post_scripts %}
 # {{ script.comment }}
-{{ lookup('template', script.path) }}
+{{ lookup('file', script.src) }}
 
 {% endfor %}
 

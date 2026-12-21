@@ -11,13 +11,13 @@ ksb_vars_files: [] # Define vars files to loop over, one per kickstart file
 
 ksb_pre_scripts: []
 #  - comment: ''
-#    path: ''
+#    src: ''
 #    log: /tmp/pre-ks.log
 #    interpreter: /usr/bin/bash
 
 ksb_post_scripts: []
 #  - comment: ''
-#    path: ''
+#    src: ''
 
 ksb_lang: en_US.UTF-8
 ksb_keyboard:
@@ -97,15 +97,18 @@ ksb_packages_ignore_missing: false
 ksb_packages_ignore_broken: false
 ksb_env_package: minimal-environment
 ksb_group_packages: []
+ksb_extra_group_packages: []
 #  - name: core
 #    optional: false
 #    nodefaults: false
 #    excluded: false
 
 ksb_packages: []
+ksb_extra_packages: []
+#  - bash-completion
 #  - vim-enhanced
 #  - tmux
-#  - -Packagekit
+#  - -PackageKit-not-a-command
 #  - -nano
 
 ksb_groups: []

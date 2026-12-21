@@ -1,9 +1,9 @@
 %packages {{ ' --ignoremissing' if ksb_packages_ignore_missing }}{{ ' --ignorebroken' if ksb_packages_ignore_broken }}
 @^{{ ksb_env_package }}
-{% for gp in ksb_group_packages %}
+{% for gp in ksb_group_packages + ksb_extra_group_packages %}
 {{ '-@' if gp.excluded else '@' }}{{ gp.name }}{{ ' --optional' if gp.optional | default(false) else '' }}{{ ' --nodefaults' if gp.nodefaults | default(false) else '' }}
 {% endfor %}
-{% for p in ksb_packages %}
+{% for p in ksb_packages + ksb_extra_packages %}
 {{ p }}
 {% endfor %}
 %end
