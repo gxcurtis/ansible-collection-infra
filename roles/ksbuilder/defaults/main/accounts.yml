@@ -1,0 +1,20 @@
+### Accounts ###
+ksb_rootpw: ''
+ksb_rootpw_iscrypted: true
+ksb_rootpw_allow_ssh: true
+
+ksb_groups: []
+#  - name: admins
+#    gid: 2001
+
+ksb_users: []
+#  - name: ansible
+#    password: ''
+#    iscrypted: true
+#    homedir: /home/ansible
+#    shell: /bin/bash
+#    gecos: 'Ansible'
+#    groups:
+#      - wheel
+#    sshkey: ''
+

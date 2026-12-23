@@ -1,0 +1,11 @@
+### Firewall zone: {{ ksb_firewall_zone }}
+target_zone={{ ksb_firewall_zone }}
+
+for service in $(firewall-offline-cmd --list-services); do firewall-offline-cmd --zone="$target_zone" --add-service="$service"; done
+for port in $(firewall-offline-cmd --list-ports); do firewall-offline-cmd --zone="$target_zone" --add-port="$port"; done
+
+{% if ksb_firewall_icmp_inversion %}firewall-offline-cmd --zone="$target_zone" --add-icmp-block-inversion{% endif %}
+
+{% if ksb_firewall_icmp_blocks %}firewall-offline-cmd --zone="$target_zone" --add-icmp-block={{ '{' ~ (ksb_firewall_icmp_blocks | join(',')) ~ '}' }}{% endif %}
+
+firewall-offline-cmd --set-default-zone="$target_zone"

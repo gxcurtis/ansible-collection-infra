@@ -1,0 +1,19 @@
+{% if ksb_hostname %}
+network --hostname={{ ksb_hostname }}
+{% endif %}
+{% for iface in ksb_network_interfaces %}
+network --device={{ iface.device }}
+{%- for key, value in iface.items() if key != 'device' %}
+{% set opt = key | replace('_', '-') %}
+{% if key == 'onboot' %}
+ --onboot={{ 'yes' if value else 'no' }}
+{%- elif value is boolean %}
+{{ ' --' ~ opt if value else '' }}
+{%- elif value is sequence and value is not string and value %}
+ --{{ opt }}={{ value | join(',') }}
+{%- elif value %}
+ --{{ opt }}={{ value | quote }}
+{%- endif %}
+{% endfor %}
+
+{% endfor %}

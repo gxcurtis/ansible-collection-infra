@@ -1,0 +1,10 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for ksbuilder
+
+ksb_name: ''
+ksb_backup: true
+ksb_directory: "{{ playbook_dir }}/kickstarts"
+ksb_shared_vars_file: ''
+ksb_vars_files: []  
+ksb_extra_commands: ''

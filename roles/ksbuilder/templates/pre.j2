@@ -1,0 +1,8 @@
+%pre --interpreter={{ ksb_pre_interpreter }} --log={{ ksb_pre_log }} {{ '--erroronfail' if ksb_pre_erroronfail else '' }}
+
+{%- for script in ksb_pre_scripts %}
+{{ lookup('file', script) }}
+
+{% endfor %}
+
+%end

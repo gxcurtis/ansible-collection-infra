@@ -1,0 +1,12 @@
+### Bootloader ###
+ksb_bootloader_user: root
+ksb_bootloader_location: mbr
+ksb_bootloader_password: ''
+ksb_bootloader_iscrypted: true
+ksb_bootloader_append_args: []
+#  - fips=1
+#  - ip=dhcp
+#  - rd.neednet=1
+#  - console=tty0
+#  - console=ttyS0,115200n8
+

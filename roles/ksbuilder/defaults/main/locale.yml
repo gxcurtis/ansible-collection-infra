@@ -1,0 +1,11 @@
+### Locale ###
+ksb_lang: en_US.UTF-8
+ksb_keyboard:
+  vckeymap: us
+  xlayouts: us
+ksb_timezone: Etc/UTC
+ksb_timesources:
+  - source: time.google.com
+    type: server  # can be server or pool
+  - source: time.cloudflare.com
+    type: server  # can be server or pool

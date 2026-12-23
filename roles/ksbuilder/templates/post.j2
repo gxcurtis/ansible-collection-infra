@@ -1,0 +1,12 @@
+%post --interpreter={{ ksb_post_interpreter }} --log={{ ksb_post_log }} {{ '--erroronfail' if ksb_post_erroronfail else '' }}
+
+{% include 'post-bootloader-user.j2' if ksb_bootloader_user != 'root' %}
+
+{% include 'post-firewall-zone.j2' if ksb_firewall_zone != 'public' %}
+
+{%- for script in ksb_post_scripts %}
+{{ lookup('file', script) }}
+
+{% endfor %}
+
+%end

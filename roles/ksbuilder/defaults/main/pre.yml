@@ -1,0 +1,5 @@
+### Pre ###
+ksb_pre_interpreter: /usr/bin/bash
+ksb_pre_log: /tmp/pre-ks.log
+ksb_pre_erroronfail: true
+ksb_pre_scripts: []

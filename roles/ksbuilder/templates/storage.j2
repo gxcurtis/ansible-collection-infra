@@ -1,6 +1,6 @@
+### Storage ###
 %include {{ ksb_partfile }}
-
-%pre --interpreter=/usr/bin/bash --log=/tmp/pre-kickstart.log --erroronfail
+%pre --interpreter=/usr/bin/bash --log=/tmp/pre-storage.log --erroronfail
 
 partfile="{{ ksb_partfile }}"
 vgname={{ ksb_volume_group }}
@@ -141,4 +141,3 @@ fi
 emit_lvm "$smallest_disk_size" >> "$partfile"
 
 %end
-

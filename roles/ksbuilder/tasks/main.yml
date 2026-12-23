@@ -10,7 +10,7 @@
   when: ksb_vars_files | length == 0
 
 - name: Build kickstarts from yamls
-  ansible.builtin.include_tasks: ksbuild_list.yml
+  ansible.builtin.include_tasks: build.yml
   loop: "{{ ksb_vars_files }}"
   loop_control:
     loop_var: ks_vars_file

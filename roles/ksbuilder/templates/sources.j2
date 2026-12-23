@@ -1,0 +1,13 @@
+{% if ksb_url %}
+url --url={{ ksb_url }}
+{% elif ksb_cdrom %}
+cdrom
+{% elif ksb_nfs %}
+nfs --server={{ ksb_nfs.server }} --dir={{ ksb_nfs.directory }} {{ '--opts=' ~ (ksb_nfs.options | join(',')) if ksb_nfs.options | default([]) else '' }}
+{% endif %}
+{% if ksb_repos %}
+
+{% for repo in ksb_repos %}
+repo --name={{ repo.name }} --baseurl='{{ repo.baseurl }}'{{ ' --install' if repo.install else '' }}
+{% endfor %}
+{% endif %}

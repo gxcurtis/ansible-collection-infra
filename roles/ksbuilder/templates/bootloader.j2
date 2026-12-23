@@ -1,0 +1,7 @@
+
+# Grub user: {{ ksb_bootloader_user }}
+bootloader --location={{ ksb_bootloader_location }}
+{%- if ksb_bootloader_append_args %} --append="{{ ksb_bootloader_append_args | join(' ') }}"{% endif %}
+{%- if ksb_bootloader_password and ksb_bootloader_iscrypted %} --iscrypted{% endif %}
+{%- if ksb_bootloader_password %} --password='{{ ksb_bootloader_password }}'{% endif %}
+

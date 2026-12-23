@@ -1,0 +1,23 @@
+- name: Reset kickstart vars
+  ansible.builtin.include_vars:
+    dir: "{{ role_path }}/defaults/main"
+
+- name: Load shared kickstart vars
+  ansible.builtin.include_vars:
+    file: "{{ ksb_shared_vars_file }}"
+  when: ksb_shared_vars_file != ''
+
+- name: Load kickstart vars
+  ansible.builtin.include_vars:
+    file: "{{ ks_vars_file }}"
+
+- name: Ensure kickstart directory exists
+  ansible.builtin.file:
+    path: "{{ ksb_directory }}"
+    state: directory
+
+- name: Build kickstart | {{ ksb_name }}
+  ansible.builtin.template:
+    src: main.j2
+    dest: "{{ ksb_directory }}/{{ ksb_name or (ks_vars_file | basename | splitext | first) }}.ks"
+    backup: "{{ ksb_backup }}"

@@ -1,0 +1,6 @@
+### General ###
+ksb_interface: graphical  # can be graphical, text, or cmdline
+ksb_completion_action: reboot  # can be reboot, halt, or poweroff
+ksb_firstboot: disabled # can be enabled or disabled
+ksb_eula: agreed # can be agreed or disagreed ...just don't
+ksb_selinux: enforcing # can be enforcing, permissive, or disabled

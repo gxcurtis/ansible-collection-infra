@@ -1,0 +1,12 @@
+### Sources ###
+ksb_url: '' # Mutually exclusive
+ksb_cdrom: false # Mutually exclusive
+ksb_nfs: {} # Mutually exclusive
+#  - server: ''
+#    directory: ''
+#    options: []
+ksb_repos: []
+#  - name: ''
+#    baseurl: ''
+#    install: false
+

@@ -1,0 +1,18 @@
+### Firewall ###
+ksb_firewall_zone: public
+ksb_firewall_enabled: true
+ksb_firewall_system_defaults: true
+ksb_firewall_ssh: true
+ksb_firewall_http: false
+ksb_firewall_ftp: false
+ksb_firewall_smtp: false
+ksb_firewall_ports: [] # form of proto:port
+ksb_firewall_services: []
+ksb_firewall_icmp_inversion: false 
+ksb_firewall_icmp_blocks: []
+#    - echo-request
+#    - echo-reply
+#    - destination-unreachable
+#    - time-exceeded
+#    - parameter-problem
+

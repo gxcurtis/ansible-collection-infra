@@ -1,0 +1,14 @@
+{% if not ksb_firewall_enabled | default(false) %}
+firewall --disable
+{%- else %}
+firewall --enable
+{%- endif %}
+
+{%- if ksb_firewall_system_defaults | default(true) %} --use-system-defaults{% endif %}
+{%- if ksb_firewall_ssh %} --ssh{% endif %}
+{%- if ksb_firewall_http %} --http{% endif %}
+{%- if ksb_firewall_ftp %} --ftp{% endif %}
+{%- if ksb_firewall_smtp %} --smtp{% endif %}
+{%- if ksb_firewall_ports %} --port={{ ksb_firewall_ports | join(',') }}{% endif %}
+{%- if ksb_firewall_services %} --service={{ ksb_firewall_services | join(',') }}{% endif %}
+

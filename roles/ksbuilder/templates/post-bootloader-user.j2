@@ -1,0 +1,8 @@
+### Grub user: {{ ksb_bootloader_user }}
+sed -i \
+    -e 's/set superusers="root"/set superusers="{{ ksb_bootloader_user }}"/' \
+    -e 's/password_pbkdf2 root /password_pbkdf2 {{ ksb_bootloader_user }} /' \
+    /etc/grub.d/01_users
+
+grub2-mkconfig -o /boot/grub2/grub.cfg
+

@@ -1,0 +1,40 @@
+### Network ###
+ksb_hostname: ''
+ksb_network_interfaces:
+  - bootproto: dhcp
+    activate: true
+    onboot: yes
+    device: link
+#  - bootproto: static
+#    onboot: no
+#    device: eth0
+#    mtu: 1500
+#    ip: ''
+#    gatway: ''
+#    netmask: ''
+#    ipv4_dns_search: ''
+#    nameserver: []
+#    ipv6: ''
+#    ipv6gateway: ''
+#    ipv6_dns_search: ''
+#  - bootproto: static
+#    nodns: true
+#    noipv4: true
+#    noipv6: true
+#    nodefroute: true
+#    no_activate: true
+#    ipv4_ignore_auto_dns: true
+#    ipv6_ignore_auto_dns: true
+#  - bootproto: static
+#    device: br0
+#    bridgeslaves: []
+#    bridgeopts: []
+#  - bootproto: static
+#    device: bond0
+#    bondslaves: []
+#    bondopts: []
+#  - bootproto: static
+#    device: eth0.100
+#    vlanid: 100
+#    interfacename: vlan100
+

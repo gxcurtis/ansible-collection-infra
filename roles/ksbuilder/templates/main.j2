@@ -1,0 +1,27 @@
+#jinja2: comment_start_string:'{=', comment_end_string:'=}'
+# {{ ksb_name or (ks_vars_file | basename | splitext | first) }}.ks
+{% include 'locale.j2' %}
+
+{% include 'general.j2' %}
+
+{% include 'sources.j2' %}
+
+{% include 'network.j2' %}
+
+{% include 'firewall.j2' %}
+
+{% include 'bootloader.j2' %}
+
+{% include 'accounts.j2' %}
+
+{% if ksb_extra_commands %}
+{{ ksb_extra_commands | trim }}
+{% endif %}
+
+{% include 'storage.j2' %}
+
+{% if ksb_pre_scripts %}{% include 'pre.j2' %}{% endif %}
+
+{% include 'packages.j2' %}
+
+{% include 'post.j2' %}

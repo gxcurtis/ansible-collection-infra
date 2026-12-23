@@ -1,0 +1,5 @@
+### Post ###
+ksb_post_interpreter: /usr/bin/bash
+ksb_post_log: /root/post-ks.log
+ksb_post_erroronfail: false
+ksb_post_scripts: []

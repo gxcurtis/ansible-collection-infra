@@ -1,0 +1,6 @@
+lang {{ ksb_lang }}
+keyboard --vckeymap={{ ksb_keyboard.vckeymap }} --xlayouts='{{ ksb_keyboard.xlayouts }}'
+timezone {{ ksb_timezone }} --utc
+{% for ts in ksb_timesources %}
+timesource --ntp-{{ ts.type }}={{ ts.source }}
+{% endfor %}

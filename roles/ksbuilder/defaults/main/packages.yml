@@ -1,0 +1,18 @@
+### Packages ###
+ksb_packages_ignore_missing: false
+ksb_packages_ignore_broken: false
+ksb_env_package: minimal-environment
+ksb_group_packages: []
+ksb_extra_group_packages: []
+#  - name: core
+#    optional: false
+#    nodefaults: false
+#    excluded: false
+
+ksb_packages: []
+ksb_extra_packages: []
+#  - bash-completion
+#  - vim-enhanced
+#  - tmux
+#  - -PackageKit-not-a-command
+#  - -nano

@@ -1,0 +1,23 @@
+{% if ksb_rootpw %}
+
+rootpw{{ ' --allow-ssh' if ksb_rootpw_allow_ssh }}{{ ' --iscrypted' if ksb_rootpw_iscrypted }} {{ ksb_rootpw }}
+{% endif %}
+{% if ksb_groups %}
+
+{% for group in ksb_groups %}
+group --name={{ group.name }} {{ '--gid=' ~ group.gid if group.gid | default('') }}
+{%- endfor %}
+{% endif %}
+{% if ksb_users %}
+
+{% for user in ksb_users %}
+user --name={{ user.name }} 
+  {%- if user.groups | default([]) %} --groups={{ user.groups | join(',') }}{% endif %}
+  {%- if user.homedir | default('') %} --homedir={{ user.homedir }}{% endif %}
+  {%- if user.shell | default('') %} --shell={{ user.shell }}{% endif %}
+  {%- if user.gecos | default('') %} --gecos='{{ user.gecos }}'{% endif %}
+  {%- if user.iscrypted | default(true) %} --iscrypted{% endif %}
+  {%- if user.password | default('') %} --password={{ user.password }}{% endif %}
+  {% if user.sshkey | default('') %}sshkey --username={{ user.name }} "{{ user.sshkey }}"{% endif %}
+{% endfor %}
+{% endif %}
