@@ -1,0 +1,18 @@
+# Global Instructions
+
+{% for section, value in claude_instructions.items() %}
+## {{ section | replace('_', ' ') | title }}
+
+{% if value is string %}
+{{ value }}
+{% elif value is mapping %}
+{% for key, item in value.items() %}
+- **{{ key }}:** {{ item }}
+{% endfor %}
+{% elif value is sequence %}
+{% for item in value %}
+- {{ item }}
+{% endfor %}
+{% endif %}
+
+{% endfor %}

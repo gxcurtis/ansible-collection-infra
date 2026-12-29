@@ -1,0 +1,25 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for claude
+
+claude_user: 
+  name: claude
+  home: /home/{{ claude_user }}
+  shell: /bin/bash
+  uid: null
+  comment: null
+  password: null
+  update_password: on_create
+  system: false
+  state: present
+
+claude_code_repo: |
+  name=Claude Code
+  baseurl=https://downloads.claude.ai/claude-code/rpm/stable
+  enabled=1
+  gpgcheck=1
+  gpgkey=https://downloads.claude.ai/keys/claude-code.asc
+
+claude_settings: {}
+
+claude_instructions: {}
