@@ -4,17 +4,54 @@
 
 - name: Create dedicated user
   ansible.builtin.user:
-
+    name: "{{ claude_user.name | default('claude') }}"
+    state: "{{ claude_user.state | default(omit) }}"
+    uid: "{{ claude_user.uid | default(omit) }}"
+    home: "{{ claude_user.home | default(omit) }}"
+    shell: "{{ claude_user.shell | default(omit) }}"
+    password: "{{ claude_user.password | default(omit) }}"
+    comment: "{{ claude_user.comment | default(omit) }}"
+    system: "{{ claude_user.system | default(omit) }}"
+    group: "{{ claude_user.group | default(omit) }}"
+    groups: "{{ claude_user.groups | default(omit) }}"
   
 - name: Add Claude Code repository
   ansible.builtin.copy:
+    content: "{{ claude_code_repo }}"
+    dest: /etc/yum.repos.d/claude-code.repo
+    owner: root
+    group: root
+    mode: 0644
 
 - name: Install claude + packages for sandbox support
   ansible.builtin.package:
+    name:
+      - claude-code
+      - socat
+      - bubblewrap
+    state: present
 
+- name: Create user claude directory
+  ansible.builtin.file:
+    path: "{{ claude_dir }}"
+    state: directory
+    owner: "{{ claude_user.name }}"
+    group: "{{ claude_user.group | default(claude_user.name) }}"
+    mode: 0750
+    
 - name: Add user global claude settings
   ansible.builtin.copy:
-
+    content: "{{ claude_settings | from_yaml | to_nice_json(indent=4) }}"
+    dest: "{{ claude_dir }}/settings.json"
+    owner: "{{ claude_user.name }}"
+    group: "{{ claude_user.group | default(claude_user.name) }}"
+    mode: 0640
+  
 - name: Add user global claude instructions 
   ansible.builtin.template:
+    src: CLAUDE.md.j2
+    dest: "{{ claude_dir }}/CLAUDE.md"
+    owner: "{{ claude_user.name }}"
+    group: "{{ claude_user.group | default(claude_user.name) }}"
+    mode: 0640
 

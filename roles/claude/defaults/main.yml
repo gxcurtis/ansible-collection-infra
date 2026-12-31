@@ -9,9 +9,10 @@ claude_user:
   uid: null
   comment: null
   password: null
-  update_password: on_create
   system: false
   state: present
+
+claude_dir: "{{ claude_user.home | default('/home/' ~ claude_user.name) }}/.claude"
 
 claude_code_repo: |
   name=Claude Code
