@@ -1,0 +1,20 @@
+---
+- name: Setup Claude
+  hosts: localhost
+  connection: local
+  become: true
+  roles:
+    - role: gxc.infra.claude
+      claude_settings:
+        permissions:
+          default_mode: acceptEdits
+          allow:
+            - Bash
+            - Glob
+            - Grep
+            - Read
+            - Write
+            - Edit
+            - WebSearch
+            - WebFetch
+

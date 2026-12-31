@@ -31,6 +31,14 @@
       - bubblewrap
     state: present
 
+- name: Setup claude user sudo commands
+  ansible.builtin.template:
+    src: sudo-claude.j2
+    dest: /etc/sudoers.d/sudo-claude
+    owner: root
+    group: root
+    mode: 0440
+
 - name: Create user claude directory
   ansible.builtin.file:
     path: "{{ claude_dir }}"
@@ -41,7 +49,7 @@
     
 - name: Add user global claude settings
   ansible.builtin.copy:
-    content: "{{ claude_settings | from_yaml | to_nice_json(indent=4) }}"
+    content: "{{ claude_settings | to_nice_json(indent=4) }}"
     dest: "{{ claude_dir }}/settings.json"
     owner: "{{ claude_user.name }}"
     group: "{{ claude_user.group | default(claude_user.name) }}"
